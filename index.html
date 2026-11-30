@@ -1,51 +1,250 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c35"><title>SCPL QA</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c35">
+<title>SCPL QA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--g:#146b55;--d:#123c35;--bg:#f3f6f5;--line:#dce5e1;--ink:#172521}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui}header{background:var(--d);color:white;padding:17px;display:flex;justify-content:space-between}h1{font-size:21px;margin:0}.wrap{max-width:1100px;margin:20px auto;padding:0 14px}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:15px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d2;border-radius:8px;font:inherit}textarea{min-height:75px}.full{grid-column:1/-1}button{border:0;border-radius:8px;padding:11px 15px;background:var(--g);color:white;font-weight:650;margin:4px;cursor:pointer}.secondary{background:#e8efec;color:#183d32}.danger{background:#a8322a}.hidden{display:none!important}.msg{padding:10px;background:#eef5f1;border-radius:8px;margin:10px 0}.error{background:#fff0ee;color:#a42318}.muted{color:#60716b;font-size:13px}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:900px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f4f8f6}.pill{padding:3px 7px;border-radius:20px;background:#e6f5eb}.fail{background:#ffebe9;color:#a12a21}.login{max-width:420px;margin:8vh auto}.login .grid{grid-template-columns:1fr}@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:430px){.grid{grid-template-columns:1fr}}
-</style></head><body>
-<header><div><h1>SCPL QA</h1><small>Final Inspection Register</small></div><span id="badge"></span></header><main class="wrap">
-<section id="login" class="panel login"><h2>Sign in to SCPL QA</h2><p class="muted">Use your SCPL QA email and password.</p><label>Email</label><input id="email" type="email" autocomplete="username"><br><br><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Sign in</button><div id="loginMsg" class="msg hidden"></div></section>
+:root{--g:#146b55;--d:#123c35;--bg:#f3f6f5;--line:#dce5e1;--ink:#172521}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui}
+header{background:var(--d);color:white;padding:17px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;margin:0}.wrap{max-width:1100px;margin:20px auto;padding:0 14px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.login{max-width:670px;margin:9vh auto}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+label{display:block;font-size:14px;font-weight:650;margin:0 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd8d2;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:78px;resize:vertical}button{border:0;border-radius:9px;padding:12px 16px;background:var(--g);color:white;font-weight:700;font-size:15px;margin:4px 4px 4px 0;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#e8efec;color:#183d32}.danger{background:#a8322a}
+.hidden{display:none!important}.msg{padding:11px;background:#eef5f1;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
+.error{background:#fff0ee;color:#a42318}.muted{color:#60716b;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:1000px}
+th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+th{background:#f4f8f6;white-space:nowrap}.pill{padding:3px 8px;border-radius:20px;background:#e6f5eb}
+.fail{background:#ffebe9;color:#a12a21}.full{grid-column:1/-1}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.login{margin:6vh auto}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.panel{padding:15px}.login{margin:5vh auto}}
+</style>
+</head>
+<body>
+<header><div><h1>SCPL QA</h1><small>Final Inspection Register</small></div><span id="badge"></span></header>
+<main class="wrap">
+<section id="login" class="panel login">
+<h2>Sign in to SCPL QA</h2><p class="muted">Use your SCPL QA email and password.</p>
+<form id="loginForm">
+<div><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div><br>
+<div><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+<button id="loginBtn" type="submit">Sign in</button>
+</form><div id="loginMsg" class="msg hidden" role="alert"></div>
+</section>
+
 <section id="app" class="hidden">
-<div class="panel"><div class="top"><div><h2>Inspection entry</h2><div id="role" class="muted"></div></div><button id="logout" class="secondary">Sign out</button></div><div id="msg" class="msg hidden"></div>
-<form id="form"><input id="rid" type="hidden"><div class="grid">
-<div><label>Date *</label><input id="inspection_date" type="date" required></div>
-<div><label>Type of FI *</label><select id="inspection_type" required><option value="">Select</option><option>SELF</option><option>3rd party</option><option>Buyer QA</option></select></div>
-<div><label>Buyer *</label><select id="buyer" required><option value="">Select</option></select></div>
-<div><label>BOM</label><input id="bom"></div><div><label>Style</label><input id="style"></div><div><label>PO</label><input id="po"></div>
-<div><label>ORDER QTY</label><input id="order_qty" type="number" min="0"></div><div><label>OFFER QTY</label><input id="offer_qty" type="number" min="0"></div>
-<div><label>Unit *</label><select id="unit" required><option value="">Select</option><option>Malur</option><option>Kolar</option></select></div>
-<div><label>Item *</label><select id="item" required><option value="">Select</option><option>Jacket</option><option>Trouser</option><option>Waist coat</option></select></div>
-<div><label>Pass/fail *</label><select id="result" required><option value="">Select</option><option>PASS</option><option>FAIL</option></select></div>
-<div id="inspectorBox" class="hidden"><label>Inspector Name *</label><input id="inspector_name"></div>
-<div id="agencyBox" class="hidden"><label>3rd Party Agency *</label><select id="third_party_agency"><option value="">Select</option><option>BV</option><option>SGS</option><option>SGT</option><option>INTERTEK</option></select></div>
-<div class="full"><label>Comments / Remarks</label><textarea id="comments"></textarea></div></div>
-<button id="save">Save inspection</button><button type="button" id="clear" class="secondary">Clear form</button><button type="button" id="cancel" class="secondary hidden">Cancel edit</button></form></div>
-<div class="panel"><div class="top"><h2>Inspection register</h2><div><button id="refresh" class="secondary">Refresh</button><button id="export" class="secondary">Export CSV for Excel</button></div></div>
-<label>Search records</label><input id="search" placeholder="Search buyer, BOM, style, PO, unit…"><p id="count" class="muted"></p>
-<div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Buyer</th><th>BOM</th><th>Style</th><th>PO</th><th>Order</th><th>Offer</th><th>Unit</th><th>Item</th><th>Result</th><th>Comments</th><th>Actions</th></tr></thead><tbody id="body"></tbody></table></div></div></section></main>
+<div class="panel">
+<div class="top"><div><h2>Inspection entry</h2><div id="role" class="muted"></div></div><button id="logout" type="button" class="secondary">Sign out</button></div>
+<div id="msg" class="msg hidden" role="status"></div>
+<form id="inspectionForm"><input id="rid" type="hidden"><div class="grid">
+<div><label for="inspection_date">Date *</label><input id="inspection_date" type="date" required></div>
+<div><label for="inspection_type">Type of FI *</label><select id="inspection_type" required><option value="">Select</option><option>SELF</option><option>3rd party</option><option>Buyer QA</option></select></div>
+<div><label for="buyer">Buyer *</label><select id="buyer" required><option value="">Select</option></select></div>
+<div><label for="bom">BOM</label><input id="bom"></div><div><label for="style">Style</label><input id="style"></div><div><label for="po">PO</label><input id="po"></div>
+<div><label for="order_qty">ORDER QTY</label><input id="order_qty" type="number" min="0" step="1"></div>
+<div><label for="offer_qty">OFFER QTY</label><input id="offer_qty" type="number" min="0" step="1"></div>
+<div><label for="unit">Unit *</label><select id="unit" required><option value="">Select</option><option>Malur</option><option>Kolar</option></select></div>
+<div><label for="item">Item *</label><select id="item" required><option value="">Select</option><option>Jacket</option><option>Trouser</option><option>Waist coat</option></select></div>
+<div><label for="result">Pass/fail *</label><select id="result" required><option value="">Select</option><option>PASS</option><option>FAIL</option></select></div>
+<div id="inspectorBox" class="hidden"><label for="inspector_name">Inspector Name *</label><input id="inspector_name"></div>
+<div id="agencyBox" class="hidden"><label for="third_party_agency">3rd Party Agency *</label><select id="third_party_agency"><option value="">Select</option><option>BV</option><option>SGS</option><option>SGT</option><option>INTERTEK</option></select></div>
+<div class="full"><label for="comments">Comments / Remarks</label><textarea id="comments"></textarea></div>
+</div>
+<button id="saveBtn" type="submit">Save inspection</button><button id="clearBtn" type="button" class="secondary">Clear form</button><button id="cancelBtn" type="button" class="secondary hidden">Cancel edit</button>
+</form></div>
+
+<div class="panel">
+<div class="top"><h2>Inspection register</h2><div><button id="refreshBtn" type="button" class="secondary">Refresh</button><button id="exportBtn" type="button" class="secondary">Export CSV for Excel</button></div></div>
+<label for="search">Search records</label><input id="search" placeholder="Search buyer, BOM, style, PO, unit…"><p id="count" class="muted"></p>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Buyer</th><th>BOM</th><th>Style</th><th>PO</th><th>Order</th><th>Offer</th><th>Unit</th><th>Item</th><th>Result</th><th>Comments</th><th>Actions</th></tr></thead><tbody id="recordsBody"><tr><td colspan="13">Sign in to load records.</td></tr></tbody></table></div>
+</div>
+</section></main>
+
 <script>
-const URL='https://gtushqbbwqbkcsambhov.supabase.co';
-const KEY='sb_publishable_VuNgrLDuAvr1MHetiZQlqQ_n-qhQaqH';
-let db = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(URL,KEY) : null; let user=null,profile=null,rows=[];
-const $=x=>document.getElementById(x),v=x=>$(x).value.trim(),show=(x,b)=>$(x).classList.toggle('hidden',!b);
-function msg(id,t,err=false){$(id).textContent=t;show(id,true);$(id).classList.toggle('error',err)}
-function conditional(){let t=v('inspection_type');show('inspectorBox',t==='SELF');show('agencyBox',t==='3rd party');$('inspector_name').required=t==='SELF';$('third_party_agency').required=t==='3rd party'}
-$('inspection_type').onchange=conditional;
-function reset(){ $('form').reset();$('rid').value='';$('inspection_date').value=new Date().toLocaleDateString('en-CA');show('cancel',false);$('save').textContent='Save inspection';conditional()}
-async function buyers(){let {data,error}=await db.from('buyers').select('name').eq('active',true).order('name');if(error){msg('msg','Buyer list error: '+error.message,true);return}$('buyer').innerHTML='<option value="">Select</option>'+data.map(x=>'<option>'+x.name+'</option>').join('')}
-function editable(r){return profile.role==='admin'||profile.role==='data_entry'||(profile.role==='inspector'&&r.created_by===user.id)}
-function render(){let q=v('search').toLowerCase(),a=rows.filter(r=>[r.inspection_date,r.inspection_type,r.buyer,r.bom,r.style,r.po,r.unit,r.item,r.result,r.comments].join(' ').toLowerCase().includes(q));$('count').textContent=`Showing ${a.length} of ${rows.length} records (latest 1,000 loaded).`;if(!a.length){$('body').innerHTML='<tr><td colspan="13">No records found.</td></tr>';return}
-$('body').innerHTML=a.map(r=>`<tr><td>${r.inspection_date||''}</td><td>${r.inspection_type}</td><td>${r.buyer}</td><td>${r.bom||''}</td><td>${r.style||''}</td><td>${r.po||''}</td><td>${r.order_qty??''}</td><td>${r.offer_qty??''}</td><td>${r.unit}</td><td>${r.item}</td><td><span class="pill ${r.result==='FAIL'?'fail':''}">${r.result}</span></td><td>${r.comments||''}</td><td>${editable(r)?`<button class="secondary" onclick="edit(${r.id})">Edit</button>`:''}${profile.role==='admin'?`<button class="danger" onclick="del(${r.id})">Delete</button>`:''}</td></tr>`).join('')}
-async function load(){ $('body').innerHTML='<tr><td colspan="13">Loading…</td></tr>';let {data,error}=await db.from('inspections').select('*').order('inspection_date',{ascending:false}).order('id',{ascending:false}).limit(1000);if(error){$('body').innerHTML='<tr><td colspan="13">'+error.message+'</td></tr>';return}rows=data||[];render()}
-window.edit=id=>{let r=rows.find(x=>x.id===id);if(!r||!editable(r))return;$('rid').value=r.id;['inspection_date','inspection_type','buyer','bom','style','po','order_qty','offer_qty','unit','item','result','comments','inspector_name','third_party_agency'].forEach(k=>$(k).value=r[k]??'');conditional();show('cancel',true);$('save').textContent='Update inspection';window.scrollTo(0,0)};
-window.del=async id=>{if(profile.role!=='admin'||!confirm('Permanently delete this inspection?'))return;let {error}=await db.from('inspections').delete().eq('id',id);if(error){msg('msg',error.message,true);return}msg('msg','Record deleted.');load()};
-$('form').onsubmit=async e=>{e.preventDefault();let t=v('inspection_type'),p={inspection_date:v('inspection_date'),inspection_type:t,buyer:v('buyer'),bom:v('bom')||null,style:v('style')||null,po:v('po')||null,order_qty:v('order_qty')===''?null:+v('order_qty'),offer_qty:v('offer_qty')===''?null:+v('offer_qty'),unit:v('unit'),item:v('item'),result:v('result'),comments:v('comments')||null,inspector_name:t==='SELF'?v('inspector_name'):null,third_party_agency:t==='3rd party'?v('third_party_agency'):null};if(t==='SELF'&&!p.inspector_name){msg('msg','Inspector Name is required.',true);return}if(t==='3rd party'&&!p.third_party_agency){msg('msg','Select the 3rd Party Agency.',true);return}
-$('save').disabled=true;let id=v('rid'),res=id?await db.from('inspections').update(p).eq('id',+id):await db.from('inspections').insert(p);$('save').disabled=false;if(res.error){msg('msg','Save failed: '+res.error.message,true);return}msg('msg',id?'Inspection updated.':'Inspection saved.');reset();load()};
-$('clear').onclick=reset;$('cancel').onclick=reset;$('search').oninput=render;$('refresh').onclick=load;
-$('export').onclick=()=>{let q=v('search').toLowerCase(),a=rows.filter(r=>[r.inspection_date,r.inspection_type,r.buyer,r.bom,r.style,r.po,r.unit,r.item,r.result,r.comments].join(' ').toLowerCase().includes(q)),c=['id','inspection_date','inspection_type','buyer','bom','style','po','order_qty','offer_qty','unit','item','result','comments','inspector_name','third_party_agency','created_at','created_by','updated_at','updated_by'];let csv=[c.join(','),...a.map(r=>c.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n'),blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='SCPL_QA_Inspection_Register.csv';link.click();URL.revokeObjectURL(link.href)};
-$('loginBtn').onclick=async()=>{try{if(!window.supabase||!window.supabase.createClient){msg('loginMsg','Connection library did not load. Please check internet and reopen this page.',true);return}if(!db)db=window.supabase.createClient(URL,KEY);$('loginBtn').disabled=true;let {data,error}=await db.auth.signInWithPassword({email:v('email'),password:$('password').value});$('loginBtn').disabled=false;if(error){msg('loginMsg',error.message,true);return}await start(data.user)}catch(e){$('loginBtn').disabled=false;msg('loginMsg','Login could not start: '+(e?.message||String(e)),true)}};
-$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
-async function start(u){if(!db){msg('loginMsg','Supabase connection is not available. Check your internet connection and reload the page.',true);return}user=u;let {data,error}=await db.from('profiles').select('full_name,role').eq('id',u.id).single();if(error||!data){await db.auth.signOut();msg('loginMsg','No SCPL QA profile found for this login. Ask Admin to assign your role.',true);return}profile=data;show('login',false);show('app',true);$('badge').textContent=data.full_name+' · '+data.role;$('role').textContent='Signed in as '+data.full_name+' ('+data.role+')';reset();await buyers();await load()}
-(async()=>{try{if(!db)return;let {data}=await db.auth.getSession();if(data.session?.user)await start(data.session.user)}catch(e){msg('loginMsg','Startup connection error: '+(e?.message||String(e)),true)}})();
-</script></body></html>
+'use strict';
+
+// Supabase project connection
+const SUPABASE_URL = 'https://gtushqbbwqbkcsambhov.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_VuNgrLDuAvr1MHetiZQlqQ_n-qhQaqH';
+
+let db = null, currentUser = null, currentProfile = null, records = [];
+const el = id => document.getElementById(id);
+const val = id => el(id).value.trim();
+const show = (id, visible) => el(id).classList.toggle('hidden', !visible);
+
+function message(id, text, isError=false) {
+  el(id).textContent = text;
+  show(id, true);
+  el(id).classList.toggle('error', isError);
+}
+function esc(input) {
+  return String(input ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function connect() {
+  if (!window.supabase || !window.supabase.createClient) {
+    throw new Error('Supabase library did not load. Check your internet connection and reload the page.');
+  }
+  if (!db) db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  return db;
+}
+function conditionalFields() {
+  const type = val('inspection_type');
+  show('inspectorBox', type === 'SELF');
+  show('agencyBox', type === '3rd party');
+  el('inspector_name').required = type === 'SELF';
+  el('third_party_agency').required = type === '3rd party';
+}
+function resetForm() {
+  el('inspectionForm').reset();
+  el('rid').value = '';
+  el('inspection_date').value = new Date().toLocaleDateString('en-CA');
+  show('cancelBtn', false);
+  el('saveBtn').textContent = 'Save inspection';
+  conditionalFields();
+}
+function canEdit(r) {
+  return currentProfile.role === 'admin' || currentProfile.role === 'data_entry' ||
+    (currentProfile.role === 'inspector' && r.created_by === currentUser.id);
+}
+async function loadBuyers() {
+  const {data,error} = await db.from('buyers').select('name').eq('active',true).order('name');
+  if (error) { message('msg','Buyer list error: '+error.message,true); return; }
+  el('buyer').innerHTML = '<option value="">Select</option>' +
+    (data || []).map(r => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('');
+}
+function render() {
+  const q = val('search').toLowerCase();
+  const list = records.filter(r => [r.inspection_date,r.inspection_type,r.buyer,r.bom,r.style,r.po,r.unit,r.item,r.result,r.comments].join(' ').toLowerCase().includes(q));
+  el('count').textContent = `Showing ${list.length} of ${records.length} records (latest 1,000 loaded).`;
+  if (!list.length) { el('recordsBody').innerHTML='<tr><td colspan="13">No records found.</td></tr>'; return; }
+  el('recordsBody').innerHTML = list.map(r => {
+    const actions = (canEdit(r) ? `<button type="button" class="secondary" data-edit="${r.id}">Edit</button>` : '') +
+      (currentProfile.role === 'admin' ? `<button type="button" class="danger" data-delete="${r.id}">Delete</button>` : '');
+    return `<tr><td>${esc(r.inspection_date)}</td><td>${esc(r.inspection_type)}</td><td>${esc(r.buyer)}</td>
+    <td>${esc(r.bom)}</td><td>${esc(r.style)}</td><td>${esc(r.po)}</td><td>${esc(r.order_qty)}</td><td>${esc(r.offer_qty)}</td>
+    <td>${esc(r.unit)}</td><td>${esc(r.item)}</td><td><span class="pill ${r.result==='FAIL'?'fail':''}">${esc(r.result)}</span></td>
+    <td>${esc(r.comments)}</td><td>${actions}</td></tr>`;
+  }).join('');
+}
+async function loadRecords() {
+  el('recordsBody').innerHTML='<tr><td colspan="13">Loading…</td></tr>';
+  const {data,error} = await db.from('inspections').select('*')
+    .order('inspection_date',{ascending:false}).order('id',{ascending:false}).limit(1000);
+  if (error) { el('recordsBody').innerHTML=`<tr><td colspan="13">${esc(error.message)}</td></tr>`; return; }
+  records = data || []; render();
+}
+function editRecord(id) {
+  const r = records.find(x => String(x.id) === String(id));
+  if (!r || !canEdit(r)) return;
+  el('rid').value = r.id;
+  ['inspection_date','inspection_type','buyer','bom','style','po','order_qty','offer_qty','unit','item','result','comments','inspector_name','third_party_agency']
+    .forEach(k => el(k).value = r[k] ?? '');
+  conditionalFields(); show('cancelBtn',true); el('saveBtn').textContent='Update inspection';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteRecord(id) {
+  if (currentProfile.role !== 'admin' || !confirm('Permanently delete this inspection?')) return;
+  const {error} = await db.from('inspections').delete().eq('id',id);
+  if (error) { message('msg','Delete failed: '+error.message,true); return; }
+  message('msg','Record deleted.'); await loadRecords();
+}
+async function saveRecord(event) {
+  event.preventDefault();
+  const type = val('inspection_type');
+  const payload = {
+    inspection_date:val('inspection_date'), inspection_type:type, buyer:val('buyer'),
+    bom:val('bom')||null, style:val('style')||null, po:val('po')||null,
+    order_qty:val('order_qty')===''?null:Number(val('order_qty')),
+    offer_qty:val('offer_qty')===''?null:Number(val('offer_qty')),
+    unit:val('unit'), item:val('item'), result:val('result'),
+    comments:val('comments')||null,
+    inspector_name:type==='SELF'?val('inspector_name'):null,
+    third_party_agency:type==='3rd party'?val('third_party_agency'):null
+  };
+  if (type==='SELF' && !payload.inspector_name) { message('msg','Inspector Name is required.',true); return; }
+  if (type==='3rd party' && !payload.third_party_agency) { message('msg','Select the 3rd Party Agency.',true); return; }
+
+  const btn=el('saveBtn'), id=val('rid'); btn.disabled=true;
+  try {
+    const result = id ? await db.from('inspections').update(payload).eq('id',Number(id))
+                      : await db.from('inspections').insert(payload);
+    if (result.error) { message('msg','Save failed: '+result.error.message,true); return; }
+    message('msg',id?'Inspection updated.':'Inspection saved.');
+    resetForm(); await loadRecords();
+  } catch (e) { message('msg','Save failed: '+(e.message||String(e)),true); }
+  finally { btn.disabled=false; }
+}
+async function signIn(event) {
+  event.preventDefault();
+  const btn=el('loginBtn'); btn.disabled=true; btn.textContent='Signing in…'; show('loginMsg',false);
+  try {
+    connect();
+    const {data,error}=await db.auth.signInWithPassword({email:val('email'),password:el('password').value});
+    if (error) { message('loginMsg','Sign-in failed: '+error.message,true); return; }
+    await startApp(data.user);
+  } catch(e) { message('loginMsg','Login could not start: '+(e.message||String(e)),true); }
+  finally { btn.disabled=false; btn.textContent='Sign in'; }
+}
+async function startApp(authUser) {
+  currentUser=authUser;
+  const {data,error}=await db.from('profiles').select('full_name,role').eq('id',authUser.id).single();
+  if (error || !data) {
+    await db.auth.signOut();
+    message('loginMsg','No SCPL QA profile found for this login. Ask the Admin to assign your role.'+(error?' Details: '+error.message:''),true);
+    return;
+  }
+  currentProfile=data; show('login',false); show('app',true);
+  el('badge').textContent=data.full_name+' · '+data.role;
+  el('role').textContent='Signed in as '+data.full_name+' ('+data.role+')';
+  resetForm(); await loadBuyers(); await loadRecords();
+}
+async function signOut() { if(db) await db.auth.signOut(); location.reload(); }
+
+function exportCsv() {
+  const q=val('search').toLowerCase();
+  const list=records.filter(r=>[r.inspection_date,r.inspection_type,r.buyer,r.bom,r.style,r.po,r.unit,r.item,r.result,r.comments].join(' ').toLowerCase().includes(q));
+  const cols=['id','inspection_date','inspection_type','buyer','bom','style','po','order_qty','offer_qty','unit','item','result','comments','inspector_name','third_party_agency','created_at','created_by','updated_at','updated_by'];
+  const csv=[cols.join(','),...list.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'), objectUrl=window.URL.createObjectURL(blob);
+  a.href=objectUrl; a.download='SCPL_QA_Inspection_Register.csv'; document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(objectUrl);
+}
+
+// Page events
+el('loginForm').addEventListener('submit',signIn);
+el('inspectionForm').addEventListener('submit',saveRecord);
+el('inspection_type').addEventListener('change',conditionalFields);
+el('logout').addEventListener('click',signOut);
+el('clearBtn').addEventListener('click',resetForm);
+el('cancelBtn').addEventListener('click',resetForm);
+el('search').addEventListener('input',render);
+el('refreshBtn').addEventListener('click',loadRecords);
+el('exportBtn').addEventListener('click',exportCsv);
+el('recordsBody').addEventListener('click',e=>{
+  const edit=e.target.closest('[data-edit]'), del=e.target.closest('[data-delete]');
+  if(edit) editRecord(edit.dataset.edit);
+  if(del) deleteRecord(del.dataset.delete);
+});
+
+// Restore a previously signed-in session
+(async()=>{
+  try {
+    connect();
+    const {data,error}=await db.auth.getSession();
+    if(error) throw error;
+    if(data.session?.user) await startApp(data.session.user);
+  } catch(e) {
+    message('loginMsg','Connection error: '+(e.message||String(e)),true);
+  }
+})();
+</script>
+</body>
+</html>
